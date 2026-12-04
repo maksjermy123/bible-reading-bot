@@ -700,7 +700,7 @@ function saveApp(){try{localStorage.setItem('bapp3',JSON.stringify(app));}catch(
 var BIBLE_CACHE_VER='v1';
 /* Версия приложения для футера: повышать при значимых изменениях
    (модель чтения, новые экраны). Формат: мажор.минор.патч. */
-var APP_VERSION='1.5.17';
+var APP_VERSION='1.5.18';
 /* v1.5.6: IANA-пояс устройства ("Europe/Helsinki" и т.п.). Сохраняем его
    ВМЕСТЕ с локальным временем напоминания: бэкенд сам вычисляет «сколько
    сейчас в этом поясе» (zoneinfo) и учитывает переходы на зимнее/летнее
@@ -3073,6 +3073,41 @@ function refreshServerPlans(){
     .catch(function(){/* офлайн: показываем только локальные */});
 }
 
+/* v1.5.18: автоактуализация пояса напоминаний. Раньше notify_tz закреплялся
+   на сервере один раз — при сохранении времени напоминания (v1.5.6), и при
+   переезде пользователя в другой пояс (Хельсинки → Минск) напоминания
+   продолжали приходить по старому поясу: 09:00 Helsinki = 10:00 Minsk.
+   Теперь при каждом открытии аппа сообщаем серверу текущий пояс устройства
+   (DEVICE_TZ вычисляется при каждой загрузке страницы — она всегда свежая):
+   бэкенд /plan/tz обновляет notify_tz у ВСЕХ планов аккаунта, сохраняя
+   настенное время как есть — 09:00 остаётся 09:00, но уже по местному
+   времени. Пытаемся один раз за открытие; при сетевом сбое флаг
+   возвращается — повтор на следующем syncBackend. */
+var _devTzPushed=false;
+function pushDeviceTz(){
+  if(_devTzPushed||!userId||!tgInitData||!DEVICE_TZ)return;
+  _devTzPushed=true;
+  try{
+    fetchT(BACKEND+'/plan/tz',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},_authHeaders()),body:JSON.stringify({user_id:userId,notify_tz:DEVICE_TZ,init_data:tgInitData})})
+      .then(function(r){return r.json();})
+      .then(function(s){
+        if(s&&s.ok){
+          /* Сервер подтвердил актуальный пояс — приводим отображения к нему,
+             чтобы экран настроек сразу показывал новый пояс (🖥 Сервер: ...
+             (Europe/Minsk)), а не тот, что сохранился при прошлом запуске. */
+          if(_serverPlansRows){var _tzDirty=false;
+            for(var i=0;i<_serverPlansRows.length;i++){
+              if(_serverPlansRows[i].notify_tz!==DEVICE_TZ){_serverPlansRows[i].notify_tz=DEVICE_TZ;_tzDirty=true;}
+            }
+            if(_tzDirty)renderCfg();
+          }
+          if(app&&app.progress){for(var k in app.progress){if(app.progress[k])app.progress[k].notifyTz=DEVICE_TZ;}}
+          saveApp();
+        }
+      })
+      .catch(function(){_devTzPushed=false;});
+  }catch(e){_devTzPushed=false;}
+}
 function _anyPlanTitle(id){
   var p=getPlan(id);
   if(p&&p.title)return p.title;
@@ -3386,6 +3421,11 @@ async function checkAccountReset(){
 async function syncBackend(){
   if(!userId)return;
   await checkAccountReset();
+  /* v1.5.18: сообщаем серверу актуальный пояс устройства (не ждём ответа —
+     fire-and-forget, чтобы не задерживать доставку очереди 'bpend').
+     Работает и на клавиатурных запусках: с v1.5.17 tgInitData восстанавливается
+     из кэша init_data_v1. */
+  pushDeviceTz();
   /* Сначала доставляем недоставленные отметки (очередь 'bpend'): они
      пережили закрытие аппа в localStorage. Порядок важен — flush ДО
      чтения /state, иначе pull перезапишет локальные daysDone и очередь
