@@ -286,7 +286,9 @@ body.apf-on .pg.on{padding-bottom:calc(var(--apf-h,92px) + 8px)}
 <select id="setup-audio-ver" onchange="setupAudioPick()" style="width:100%;padding:10px;border:1px solid var(--brd);border-radius:9px;background:var(--card);color:var(--txt);font-family:var(--fui);font-size:14px"></select></div><div class="sec">Время напоминания</div><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:18px">🕐</span><input type="time" id="setup-time" value="08:00" style="flex:1;padding:10px;border:1px solid var(--brd);border-radius:9px;background:var(--card);color:var(--txt);font-family:var(--fui);font-size:14px"><span style="font-size:12px;color:var(--txt2)">местное</span></div><div class="tog-row"><span>Получать напоминания</span><button class="tog on" id="setup-not-tog" onclick="setupTogNot()"></button></div><button class="btn btn-acc" onclick="startPlan()">Выбрать план</button><button class="btn btn-out" onclick="setupBack()">Вернуться</button></div>
 
 <div class="pg" id="pg-bm"><div class="hdr"><h1>⭐ Закладки</h1></div><div id="bm-list"></div><div id="bm-empty" style="display:none;text-align:center;padding:36px;color:var(--txt2);font-size:14px">Нет закладок.<br>Нажми ⭐ во время чтения.</div></div>
-<div class="pg" id="pg-cfg"><div class="hdr"><h1>⚙️ Настройки</h1></div><div class="cfg-box"><h3>🔔 Напоминания</h3><div id="cfg-plan-empty" style="font-size:12px;color:var(--txt2);margin-bottom:10px;display:none">Сначала выбери план на вкладке «Планы»</div><select id="cfg-plan-sel" onchange="cfgSelectPlan(this.value)" style="width:100%;padding:9px 10px;border:1px solid var(--brd);border-radius:9px;background:var(--card);color:var(--txt);font-family:var(--fui);font-size:13px;margin-bottom:12px"></select><div class="tog-row" style="border:none;padding:0;margin-bottom:10px"><span id="cfg-not-lbl">Напоминания включены</span><button class="tog on" id="cfg-not-tog" onclick="cfgTogNot()"></button></div><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">🕐</span><input type="time" id="cfg-time" value="08:00" style="flex:1;padding:10px;border:1px solid var(--brd);border-radius:9px;background:var(--card);color:var(--txt);font-family:var(--fui);font-size:15px" onchange="cfgSaveTime(this.value)"></div><div id="cfg-tz-note" style="font-size:11px;color:var(--txt2);margin-top:6px"></div><div id="cfg-server-st" style="font-size:11px;margin-top:6px;display:none"></div><div id="cfg-sync-st" style="font-size:11px;margin-top:6px;display:none;font-weight:600"></div></div><div class="cfg-box" id="cfg-audio-wrap" style="display:none"><h3>🎧 Озвучка</h3><select id="cfg-audio-ver" onchange="cfgAudioPick(this.value)" style="width:100%;padding:9px 10px;border:1px solid var(--brd);border-radius:9px;background:var(--card);color:var(--txt);font-family:var(--fui);font-size:13px"></select><div style="font-size:11px;color:var(--txt2);margin-top:6px">Прогресс дней не зависит от озвучки</div></div><div class="cfg-box"><h3>🎨 Тема</h3><div class="th-grid" style="grid-template-columns:repeat(3,1fr)"><button onclick="setTheme('auto')" id="th-auto" class="th-btn"><div>🌗</div>Авто</button><button onclick="setTheme('sepia')" id="th-sepia" class="th-btn sel"><div>☀️</div>Светлая</button><button onclick="setTheme('dark')" id="th-dark" class="th-btn"><div>🌙</div>Тёмная</button></div><div class="tog-row" style="border:none;padding:0;margin-bottom:10px"><span>Номера стихов</span><button class="tog on" id="cfg-vn-tog" onclick="cfgTogVn()"></button></div><div style="display:flex;align-items:center;gap:10px"><button class="fb" style="width:38px;height:38px" onclick="chFont(-1)">A−</button><div id="font-track" style="flex:1;height:28px;display:flex;align-items:center;position:relative;touch-action:none;cursor:pointer"><div style="width:100%;height:3px;background:var(--brd);border-radius:2px;position:relative"><div id="font-ind" style="position:absolute;top:-5px;width:13px;height:13px;background:var(--acc);border-radius:50%;transition:left .2s"></div></div></div><button class="fb" style="width:38px;height:38px" onclick="chFont(1)">A+</button></div></div></div>
+<div class="pg" id="pg-cfg"><div class="hdr"><h1>⚙️ Настройки</h1></div><div class="cfg-box"><h3>🔔 Напоминания</h3><div id="cfg-plan-empty" style="font-size:12px;color:var(--txt2);margin-bottom:10px;display:none">Сначала выбери план на вкладке «Планы»</div><select id="cfg-plan-sel" onchange="cfgSelectPlan(this.value)" style="width:100%;padding:9px 10px;border:1px solid var(--brd);border-radius:9px;background:var(--card);color:var(--txt);font-family:var(--fui);font-size:13px;margin-bottom:12px"></select><div class="tog-row" style="border:none;padding:0;margin-bottom:10px"><span id="cfg-not-lbl">Напоминания включены</span><button class="tog on" id="cfg-not-tog" onclick="cfgTogNot()"></button></div><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">🕐</span><input type="time" id="cfg-time" value="08:00" style="flex:1;padding:10px;border:1px solid var(--brd);border-radius:9px;background:var(--card);color:var(--txt);font-family:var(--fui);font-size:15px" onchange="cfgSaveTime(this.value)"></div><div id="cfg-tz-note" style="font-size:11px;color:var(--txt2);margin-top:6px"></div><div id="cfg-server-st" style="font-size:11px;margin-top:6px;display:none"></div><div id="cfg-sync-st" style="font-size:11px;margin-top:6px;display:none;font-weight:600"></div></div><div class="cfg-box" id="cfg-audio-wrap" style="display:none"><h3>🎧 Озвучка</h3><select id="cfg-audio-ver" onchange="cfgAudioPick(this.value)" style="width:100%;padding:9px 10px;border:1px solid var(--brd);border-radius:9px;background:var(--card);color:var(--txt);font-family:var(--fui);font-size:13px"></select><div style="font-size:11px;color:var(--txt2);margin-top:6px">Прогресс дней не зависит от озвучки</div></div><div class="cfg-box"><h3>🎨 Тема</h3><div class="th-grid" style="grid-template-columns:repeat(3,1fr)"><button onclick="setTheme('auto')" id="th-auto" class="th-btn"><div>🌗</div>Авто</button><button onclick="setTheme('sepia')" id="th-sepia" class="th-btn sel"><div>☀️</div>Светлая</button><button onclick="setTheme('dark')" id="th-dark" class="th-btn"><div>🌙</div>Тёмная</button></div><div class="tog-row" style="border:none;padding:0;margin-bottom:10px"><span>Номера стихов</span><button class="tog on" id="cfg-vn-tog" onclick="cfgTogVn()"></button></div><div style="display:flex;align-items:center;gap:10px"><button class="fb" style="width:38px;height:38px" onclick="chFont(-1)">A−</button><div id="font-track" style="flex:1;height:28px;display:flex;align-items:center;position:relative;touch-action:none;cursor:pointer"><div style="width:100%;height:3px;background:var(--brd);border-radius:2px;position:relative"><div id="font-ind" style="position:absolute;top:-5px;width:13px;height:13px;background:var(--acc);border-radius:50%;transition:left .2s"></div></div></div><button class="fb" style="width:38px;height:38px" onclick="chFont(1)">A+</button></div></div><div class="cfg-box"><h3>👥 Групповое чтение</h3><div style="font-size:12px;color:var(--txt2);margin-bottom:10px">Читайте один план вместе: процент дней и дата последнего чтения каждого участника видны всей группе</div><button class="btn btn-acc" style="margin-top:0" onclick="grpOpen()">Открыть группу</button></div></div>
+
+<div class="pg" id="pg-grp"><div class="hdr"><h1>👥 Групповое чтение</h1><p>Читайте один план вместе</p></div><div id="grp-body"></div><button class="home-lnk" onclick="goPage('pg-sel');renderSel()">← На главную</button></div>
 
 <div class="pg" id="pg-done"><div class="done-wrap"><div class="done-em">🎉</div><h2 style="font-size:24px;font-weight:800;margin-bottom:8px">План завершён!</h2><p style="font-size:14px;color:var(--txt2);line-height:1.6;margin-bottom:20px" id="done-txt"></p><button class="btn btn-acc" onclick="goPage('pg-sel')">Выбрать новый план</button><a class="chan-ban" style="margin-top:20px" href="https://t.me/Chtenie_Preobrazenie" target="_blank"><span class="chan-ico">📻</span><span class="chan-txt">Хочешь двигаться дальше?<b>Канал «От чтения к Преображению»</b></span><span class="chan-arrow">→</span></a></div></div>
 <div id="ap-float"><div class="apf-line"><div class="apf-line-f" id="apf-line-f"></div></div><div class="apf-main"><div class="apf-vis" id="apf-vis" onclick="apFloatEx()" role="button" aria-label="Развернуть/свернуть плеер"><i></i><i></i><i></i><i></i><i></i></div><div class="apf-info" onclick="apFloatEx()"><div class="apf-name" id="apf-name">—</div><div class="apf-sub" id="apf-sub"></div></div><button class="apf-btn" id="apf-play" onclick="apFloatToggle()" aria-label="Пуск/пауза">▶</button><button class="apf-btn apf-x" onclick="apFloatStop()" aria-label="Остановить">■</button><button class="apf-btn apf-chev" id="apf-chev" onclick="apFloatEx()" aria-label="Развернуть/свернуть плеер">▴</button></div><div class="apf-body" id="ap-dock-body"></div></div><div class="bnav" id="bnav" style="display:none"><button class="nb on" id="nb-read" onclick="switchTab('read')"><span class="nb-em">📖</span>Чтение</button><button class="nb" id="nb-bm" onclick="switchTab('bm')"><span class="nb-em">⭐</span>Закладки</button><button class="nb" id="nb-sel" onclick="switchTab('sel')"><span class="nb-em">🏠</span>Планы</button><button class="nb" id="nb-cfg" onclick="switchTab('cfg')"><span class="nb-em">⚙️</span>Настройки</button></div>
@@ -631,11 +633,19 @@ var _accountRegisteredCache=null; // null=ещё не проверяли, ина
    способ работает только для web_app-кнопок с прямым URL, как в
    уведомлениях бота — см. плоскую ?plan= проверку в init() ниже). */
 var startParamOpenPlanId=null;
+/* v1.5.19: код приглашения в группу из диплинка
+   t.me/mybible_reading_bot/plan?startapp=join_<КОД> (тот же startapp-механизм,
+   что и open_ выше). Обрабатывается в init() ПОСЛЕ штатной маршрутизации —
+   grpOpenInvite показывает диалог вступления поверх любого экрана, один раз
+   за открытие. */
+var startParamJoinCode=null;
 try{
   if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param==='wipe'){
     localStorage.removeItem('bapp3');
   } else if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param&&tg.initDataUnsafe.start_param.indexOf('open_')===0){
     startParamOpenPlanId=tg.initDataUnsafe.start_param.slice(5);
+  } else if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param&&tg.initDataUnsafe.start_param.indexOf('join_')===0){
+    startParamJoinCode=tg.initDataUnsafe.start_param.slice(5);
   }
 }catch(e){}
 
@@ -699,8 +709,10 @@ function saveApp(){try{localStorage.setItem('bapp3',JSON.stringify(app));}catch(
    инвалидируется. При любой ошибке (квота, битый JSON) - тихий фолбэк на сеть. */
 var BIBLE_CACHE_VER='v1';
 /* Версия приложения для футера: повышать при значимых изменениях
-   (модель чтения, новые экраны). Формат: мажор.минор.патч. */
-var APP_VERSION='1.5.18';
+   (модель чтения, новые экраны). Формат: мажор.минор.патч.
+   1.5.19 — «Групповое чтение»: экран группы, диалоги создания/вступления/
+   выхода, диплинк join_<код>, лидерборд из существующих строк plan_progress. */
+var APP_VERSION='1.5.19';
 /* v1.5.6: IANA-пояс устройства ("Europe/Helsinki" и т.п.). Сохраняем его
    ВМЕСТЕ с локальным временем напоминания: бэкенд сам вычисляет «сколько
    сейчас в этом поясе» (zoneinfo) и учитывает переходы на зимнее/летнее
@@ -938,7 +950,7 @@ function goPage(id){
   document.querySelectorAll('.pg').forEach(function(p){p.classList.remove('on');});
   var el=document.getElementById(id);if(el)el.classList.add('on');
   var nav=document.getElementById('bnav');
-  var show=['pg-read','pg-bm','pg-sel','pg-cfg','pg-seq','pg-con','pg-cona','pg-setup'].indexOf(id)>=0;
+  var show=['pg-read','pg-bm','pg-sel','pg-cfg','pg-seq','pg-con','pg-cona','pg-setup','pg-grp'].indexOf(id)>=0;
   if(nav)nav.style.display=show?'flex':'none';
   ['read','bm','sel','cfg'].forEach(function(k){
     var btn=document.getElementById('nb-'+k);
@@ -1048,6 +1060,13 @@ function renderSel(){
     var plO=getPlan(id);
     html+=_planCardHtml(id,plO,_anyPlanTitle(id),plO?(plO.days||_planDaysCount(plO)):0);
   });
+  /* 5) Слот «Групповое чтение» (v1.5.19): ровно одна карточка-вход на экран
+     группы, независимо от числа планов. Подпись меняется, когда группа есть. */
+  var _grpMeta='Читайте один план вместе';
+  if(grpState&&grpState.ok&&grpState.group){
+    _grpMeta='Ваша группа: '+grpEsc(grpState.group.title||'без названия')+' · '+(grpState.group.members_count||0)+' чел.';
+  }
+  html+='<div class="card" style="cursor:pointer" onclick="grpOpen()"><div class="card-top"><div class="card-ico">👥</div><div class="card-info"><div class="card-title">Групповое чтение</div><div class="card-meta">'+_grpMeta+'</div></div><div class="badge">Вместе</div></div></div>';
   if(plEl)plEl.innerHTML=html;
 }
 
@@ -3524,6 +3543,368 @@ function haptic(type){
   try{if(type==='success')tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success');else tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred(type);}catch(e){}
 }
 
+/* ═════════ v1.5.19: ГРУППОВОЕ ЧТЕНИЕ ═════════
+   Совместное чтение одного плана: лидер создаёт пространство, приглашает
+   ссылкой Telegram (t.me/mybible_reading_bot/plan?startapp=join_<КОД>),
+   вся группа видит список участников: процент дней, серию (решение
+   владельца от 04.12 — стрик виден всем) и дату последнего чтения.
+   Правила: одна активная группа на человека; выход в два тапа без потери
+   личного прогресса (план и напоминания остаются); до 100 участников.
+   До выполнения владельцем SQL-скрипта таблиц бэкенд отвечает
+   'feature_not_enabled' — экран честно сообщает, что фича включается. */
+var grpState=null;   /* последний успешный ответ /group/state */
+var grpLoading=false;
+var GRP_INVITE_BASE='https://t.me/mybible_reading_bot/plan?startapp=join_';
+var GRP_LIMIT=100;
+/* Планы, доступные группе: только те, чьё расписание есть на ЛЮБОМ
+   устройстве (каталог PLANS + пресеты plans.json). Лидерский кастомный
+   план (id «c…») предлагать нельзя: у вступивших нет его расписания —
+   группа бы увидела план, который нечем читать. */
+var GRP_PLANS=['nt_90','nt_30','bible_365','bible_180','bible_90','chrono_365'];
+
+function grpEsc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function grpPlural(n,f1,f2,f5){
+  var a=n%10,b=n%100;
+  if(a===1&&b!==11)return f1;
+  if(a>=2&&a<=4&&(b<10||b>=20))return f2;
+  return f5;
+}
+function grpDaysAgo(last){
+  if(!last)return null;
+  try{
+    var a=new Date(String(last).slice(0,10)+'T00:00:00');
+    var b=new Date(today()+'T00:00:00');
+    return Math.max(0,Math.round((b.getTime()-a.getTime())/86400000));
+  }catch(e){return null;}
+}
+function grpFreshText(last){
+  var d=grpDaysAgo(last);
+  if(d===null)return 'ещё не читал';
+  if(d===0)return 'читал сегодня';
+  if(d===1)return 'читал вчера';
+  return 'читал '+d+' '+grpPlural(d,'день','дня','дней')+' назад';
+}
+function grpStreakText(n){
+  return 'серия '+n+' '+grpPlural(n,'день','дня','дней');
+}
+function grpDaysTotal(planId){
+  var p=getPlan(planId);
+  if(p){
+    if(p.days)return p.days;
+    if(p.schedule&&p.schedule.length)return p.schedule.length;
+  }
+  var s=PLANS_PERI[planId];
+  if(s&&s.length)return s.length;
+  return 0;
+}
+function grpPlanTitle(g){
+  if(g&&g.plan_title)return g.plan_title;
+  return _anyPlanTitle(g&&g.plan_id||'');
+}
+/* Ранжирование (утверждённые правила): выше тот, у кого больше процент
+   прочитанных дней; при равенстве — тот, кто читал позже; при равенстве
+   и этого — по имени. Никогда не читавший — в самом низу. Дата
+   последнего чтения хранится по ЛОКАЛЬНОЙ дате отметившегося, поэтому
+   сравнивается свежесть в днях, а не календарные даты. */
+function grpSort(members,total){
+  return members.slice().sort(function(a,b){
+    var va=total?(a.days||0)/total:(a.days||0);
+    var vb=total?(b.days||0)/total:(b.days||0);
+    if(vb!==va)return vb-va;
+    var da=grpDaysAgo(a.last_read_date);if(da===null)da=1e9;
+    var db=grpDaysAgo(b.last_read_date);if(db===null)db=1e9;
+    if(da!==db)return da-db;
+    return String(a.name||'').localeCompare(String(b.name||''),'ru');
+  });
+}
+function grpNextDay(planId,total){
+  var prog=app.progress[planId];
+  var done=(prog&&prog.daysDone)||[];
+  for(var d=1;d<=total;d++){if(done.indexOf(d)<0)return d;}
+  return null;
+}
+function grpOpen(){
+  goPage('pg-grp');
+  grpLoad();
+}
+function grpRenderGuest(){
+  var el=document.getElementById('grp-body');if(!el)return;
+  el.innerHTML='<div class="card" style="cursor:default"><div class="card-desc">Групповое чтение работает внутри Telegram: откройте аппарат через бота, чтобы создать группу или вступить по коду.</div></div>';
+}
+function grpLoad(){
+  if(!userId||!tgInitData){grpRenderGuest();return;}
+  if(grpLoading)return;
+  grpLoading=true;
+  var el=document.getElementById('grp-body');
+  if(el&&!grpState)el.innerHTML='<div style="text-align:center;padding:30px;color:var(--txt2);font-size:13px;font-family:var(--fui)">Загружаем…</div>';
+  fetchT(BACKEND+'/group/state?user_id='+userId+'&init_data='+encodeURIComponent(tgInitData),{headers:_authHeaders()})
+    .then(function(r){return r.json();})
+    .then(function(s){
+      if(s&&s.ok){
+        grpState=s;grpRender();
+        /* Карточка-вход на «Планах» обновляется сразу, если она сейчас видна. */
+        var ps=document.getElementById('pg-sel');
+        if(ps&&ps.classList.contains('on'))renderSel();
+      } else if(grpState&&grpState.ok&&s&&s.error==='storage read failed'){
+        /* Мягкий отказ (документ: «показывается последний загруженный список») */
+        showToast('Нет связи — показан последний загруженный список');
+      } else {
+        grpState={ok:false,error:(s&&s.error)||'network'};grpRender();
+      }
+    })
+    .catch(function(){
+      if(grpState&&grpState.ok){showToast('Нет связи — показан последний загруженный список');}
+      else{grpState={ok:false,error:'network'};grpRender();}
+    })
+    .then(function(){grpLoading=false;});
+}
+function grpRender(){
+  var el=document.getElementById('grp-body');if(!el)return;
+  if(!grpState)return;
+  if(!grpState.ok){
+    var msg=grpState.error==='feature_not_enabled'
+      ?'Групповое чтение ещё включается на сервере. Ничего делать не нужно: зайдите через 10 минут — таблицы создаёт владелец, фича включится сама.'
+      :'Не удалось загрузить группу. Проверьте связь и попробуйте ещё раз.';
+    el.innerHTML='<div class="card" style="cursor:default"><div class="card-top"><div class="card-ico">👥</div><div class="card-info"><div class="card-title">Групповое чтение</div></div></div><div class="card-desc">'+msg+'</div></div>'
+      +'<button class="btn btn-out" onclick="grpLoad()">Обновить</button>';
+    return;
+  }
+  if(!grpState.group){
+    el.innerHTML='<div class="card" style="cursor:default"><div class="card-top"><div class="card-ico">👥</div><div class="card-info"><div class="card-title">Читайте один план вместе</div><div class="card-meta">Список участников показывает, кто на каком дне и когда читал в последний раз</div></div></div></div>'
+      +'<button class="btn btn-acc" onclick="grpCreateDlg()">Создать группу</button>'
+      +'<button class="btn btn-out" onclick="grpJoinDlg()">Вступить по коду</button>'
+      +'<div style="font-size:11px;color:var(--txt2);text-align:center;margin-top:6px;font-family:var(--fui)">Ссылку-приглашение пришлёт тот, кто создал группу. Код — 6 знаков, например A7KD3M.</div>';
+    return;
+  }
+  var g=grpState.group;
+  var total=grpDaysTotal(g.plan_id);
+  var members=grpSort(grpState.members||[],total);
+  var myIdx=-1,i;
+  for(i=0;i<members.length;i++){if(members[i].user_id===userId){myIdx=i;break;}}
+  var h='';
+  h+='<div class="card" style="cursor:default"><div class="card-top"><div class="card-ico">👥</div><div class="card-info"><div class="card-title">'+grpEsc(g.title||'Группа')+'</div><div class="card-meta">'+grpEsc(grpPlanTitle(g))+(total?' · '+total+' дней':'')+'</div></div><div class="badge">'+(g.members_count||members.length)+'</div></div></div>';
+  h+='<button class="btn btn-acc" onclick="grpShare()">Поделиться приглашением</button>';
+  h+='<div class="sec">Участники</div>';
+  var nd=grpNextDay(g.plan_id,total);
+  for(i=0;i<members.length;i++){
+    h+=grpRowHtml(members[i],i,total,(members[i].user_id===userId),myIdx>0?members[myIdx-1]:null,nd,members.length);
+  }
+  if(members.length===1)h+='<div style="font-size:11px;color:var(--txt2);text-align:center;margin:4px 0 2px">Пока вы одни — пригласите друзей кнопкой «Поделиться».</div>';
+  h+='<button class="btn btn-out" style="margin-top:14px" onclick="grpLeaveDlg()">Выйти из группы</button>';
+  el.innerHTML=h;
+}
+function grpRowHtml(m,idx,total,isMe,ahead,nd,membersCount){
+  var days=m.days||0;
+  var pct=total?Math.min(100,Math.round(days/total*100)):null;
+  var meta=(pct!==null?days+'/'+total+' дней ('+pct+'%)':'дней: '+days)+' · '+grpFreshText(m.last_read_date);
+  if(m.streak>0)meta+=' · '+grpStreakText(m.streak);
+  var num='<div class="card-ico" style="font-size:13px;font-weight:800;color:'+(isMe?'var(--acc)':'var(--txt2)')+'">'+(idx+1)+'</div>';
+  var hint='';
+  if(isMe&&nd){
+    if(idx===0&&membersCount>1)hint='Вы первый — прочитай день '+nd+', чтобы удержать место.';
+    else if(idx>0&&ahead&&days<(ahead.days||0))hint='Прочитай день '+nd+' — и обгонишь '+grpEsc(ahead.name||'соседа')+'.';
+    else if(idx>0)hint='Прочитай день '+nd+' — и удержишь позицию.';
+  }
+  return '<div class="card" style="cursor:default;margin-bottom:6px'+(isMe?';border-color:var(--acc)':'')+'">'
+    +'<div class="card-top">'+num
+    +'<div class="card-info"><div class="card-title">'+grpEsc(m.name||'Участник')+(isMe?' — вы':'')+'</div>'
+    +'<div class="card-meta">'+meta+'</div></div></div>'
+    +(hint?'<div class="card-desc">'+hint+'</div>':'')
+    +'</div>';
+}
+/* Диалоги — те же динамические оверлеи, что appConfirm, но со своими
+   подписями кнопок: «Удалить» из appConfirm здесь не подходит ни к одному
+   действию (создать/вступить/выйти). */
+function grpOverlay(innerHtml){
+  var ov=document.createElement('div');
+  ov.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px';
+  var card=document.createElement('div');
+  card.style.cssText='background:var(--card);color:var(--txt);border:2px solid var(--brd);border-radius:var(--rad);padding:18px;max-width:340px;width:100%;font-family:var(--fui)';
+  card.innerHTML=innerHtml;
+  ov.appendChild(card);document.body.appendChild(ov);
+  ov.onclick=function(e){if(e.target===ov)ov.remove();};
+  return {ov:ov,card:card};
+}
+function grpConfirm(text,okLabel,cancelLabel,onOk){
+  var o=grpOverlay('<div style="font-size:14px;line-height:1.55;margin-bottom:14px">'+text+'</div>'
+    +'<div style="display:flex;gap:8px">'
+    +'<button id="grp-cn" style="flex:1;padding:12px;border:1px solid var(--brd);border-radius:9px;background:none;color:var(--txt2);font-size:13px;cursor:pointer;font-family:inherit">'+grpEsc(cancelLabel)+'</button>'
+    +'<button id="grp-cy" style="flex:1;padding:12px;border:none;border-radius:9px;background:var(--acc);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">'+grpEsc(okLabel)+'</button></div>');
+  o.card.querySelector('#grp-cn').onclick=function(){o.ov.remove();};
+  o.card.querySelector('#grp-cy').onclick=function(){o.ov.remove();onOk();};
+}
+function grpToastError(s){
+  var e=s&&s.error;
+  if(e==='feature_not_enabled')showToast('Групповое чтение ещё включается — зайдите позже');
+  else if(e==='already_in_group')showToast('Сначала выйдите из текущей группы');
+  else if(e==='too_many_created')showToast('Лимит: не больше 3 групп в сутки');
+  else if(e==='full')showToast('В группе уже '+GRP_LIMIT+' участников');
+  else if(e==='closed')showToast('Группа закрыта: все участники вышли');
+  else if(e==='not_found')showToast('Группа с таким кодом не найдена');
+  else showToast('Не получилось — попробуйте ещё раз');
+}
+function grpCreateDlg(){
+  var titles={};
+  PLANS.forEach(function(p){titles[p.id]={t:p.title,d:p.days};});
+  GRP_PLANS.forEach(function(id){
+    if(!titles[id]){
+      var s=PLANS_PERI[id];
+      if(!s||!s.length)return;
+      titles[id]={t:_anyPlanTitle(id),d:s.length};
+    }
+  });
+  var opts='';
+  GRP_PLANS.forEach(function(id){
+    var t=titles[id];if(!t)return;
+    opts+='<option value="'+id+'" style="background:#fff;color:#12180F">'+grpEsc(t.t)+' — '+t.d+' дней</option>';
+  });
+  var o=grpOverlay('<div style="font-size:16px;font-weight:800;margin-bottom:10px">Создать группу</div>'
+    +'<div style="font-size:12px;color:var(--txt2);margin-bottom:6px">Название (до 40 знаков, можно пустым)</div>'
+    +'<input id="grp-c-title" maxlength="40" placeholder="Молодёжь 180" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--brd);border-radius:9px;background:var(--card);color:var(--txt);font-size:14px;font-family:inherit;margin-bottom:12px">'
+    +'<div style="font-size:12px;color:var(--txt2);margin-bottom:6px">План, который группа будет читать вместе</div>'
+    +'<select id="grp-c-plan" style="width:100%;padding:10px;border:1px solid var(--brd);border-radius:9px;background:var(--card);color:var(--txt);font-size:13px;font-family:inherit;margin-bottom:14px">'+opts+'</select>'
+    +'<div style="display:flex;gap:8px">'
+    +'<button id="grp-cn" style="flex:1;padding:12px;border:1px solid var(--brd);border-radius:9px;background:none;color:var(--txt2);font-size:13px;cursor:pointer;font-family:inherit">Отмена</button>'
+    +'<button id="grp-cy" style="flex:1;padding:12px;border:none;border-radius:9px;background:var(--acc);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Создать</button></div>');
+  var sel=o.card.querySelector('#grp-c-plan');
+  try{sel.style.colorScheme=(theme==='dark')?'dark':'light';}catch(e){}
+  o.card.querySelector('#grp-cn').onclick=function(){o.ov.remove();};
+  o.card.querySelector('#grp-cy').onclick=async function(){
+    var btn=this;
+    var title=o.card.querySelector('#grp-c-title').value.trim();
+    var planId=sel.value;
+    if(!planId){showToast('Сначала выберите план');return;}
+    btn.disabled=true;btn.textContent='Создаём…';
+    try{
+      var r=await fetchT(BACKEND+'/group/create',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},_authHeaders()),body:JSON.stringify({user_id:userId,title:title,plan_id:planId,init_data:tgInitData})});
+      var s=await r.json();
+      if(s&&s.ok){
+        o.ov.remove();haptic('success');
+        await grpEnsurePlan(planId);
+        grpState=null;grpOpen();renderSel();
+        showToast('Группа создана — пригласите друзей!');
+        return;
+      }
+      btn.disabled=false;btn.textContent='Создать';
+      grpToastError(s);
+    }catch(e){
+      btn.disabled=false;btn.textContent='Создать';
+      showToast('Нет связи — попробуйте ещё раз');
+    }
+  };
+}
+function grpJoinDlg(){
+  var o=grpOverlay('<div style="font-size:16px;font-weight:800;margin-bottom:10px">Вступить по коду</div>'
+    +'<div style="font-size:12px;color:var(--txt2);margin-bottom:6px">Код из 6 знаков — виден в ссылке-приглашении</div>'
+    +'<input id="grp-j-code" maxlength="8" placeholder="A7KD3M" autocapitalize="characters" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--brd);border-radius:9px;background:var(--card);color:var(--txt);font-size:16px;letter-spacing:3px;text-transform:uppercase;font-family:inherit;margin-bottom:14px">'
+    +'<div style="display:flex;gap:8px">'
+    +'<button id="grp-cn" style="flex:1;padding:12px;border:1px solid var(--brd);border-radius:9px;background:none;color:var(--txt2);font-size:13px;cursor:pointer;font-family:inherit">Отмена</button>'
+    +'<button id="grp-cy" style="flex:1;padding:12px;border:none;border-radius:9px;background:var(--acc);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Вступить</button></div>');
+  o.card.querySelector('#grp-cn').onclick=function(){o.ov.remove();};
+  o.card.querySelector('#grp-cy').onclick=function(){
+    var code=o.card.querySelector('#grp-j-code').value.trim().toUpperCase();
+    if(!code){showToast('Введите код из 6 знаков');return;}
+    grpJoin(code,false,o);
+  };
+}
+async function grpJoin(code,force,dlg){
+  if(!userId||!tgInitData){showToast('Вступление в группу — только внутри Telegram');return;}
+  var btn=dlg?dlg.card.querySelector('#grp-cy'):null;
+  if(btn){btn.disabled=true;btn.textContent='Вступаем…';}
+  try{
+    var r=await fetchT(BACKEND+'/group/join',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},_authHeaders()),body:JSON.stringify({user_id:userId,code:code,force:!!force,init_data:tgInitData})});
+    var s=await r.json();
+    if(s&&s.ok){
+      if(dlg)dlg.ov.remove();
+      haptic('success');
+      await grpEnsurePlan(s.group&&s.group.plan_id);
+      grpState=null;grpOpen();renderSel();
+      showToast(s.already?'Вы уже в этой группе':'Вы в группе!');
+      return;
+    }
+    if(s&&s.error==='already_in_group'&&s.current){
+      if(dlg)dlg.ov.remove();
+      /* Правило «одна активная группа»: подтверждённая смена выполняет
+         выход из прежней и вступление в новую одним действием. */
+      grpConfirm('Вы уже в группе '+(s.current.title?'«'+grpEsc(s.current.title)+'»':'')+'. Выйти из неё и вступить в новую?','Выйти и вступить','Остаться',function(){grpJoin(code,true);});
+      return;
+    }
+    if(btn&&dlg.ov.parentNode){btn.disabled=false;btn.textContent='Вступить';}
+    grpToastError(s);
+  }catch(e){
+    if(btn&&dlg.ov.parentNode){btn.disabled=false;btn.textContent='Вступить';}
+    showToast('Нет связи — попробуйте ещё раз');
+  }
+}
+async function grpOpenInvite(code){
+  if(!userId||!tgInitData){showToast('Вступление в группу — только внутри Telegram');return;}
+  try{
+    var r=await fetchT(BACKEND+'/group/state?user_id='+userId+'&code='+encodeURIComponent(code)+'&init_data='+encodeURIComponent(tgInitData),{headers:_authHeaders()});
+    var s=await r.json();
+    if(!(s&&s.ok)||!s.group){showToast('Приглашение недействительно');return;}
+    if(s.member){grpState=s;goPage('pg-grp');grpRender();return;}
+    if(s.group.archived){showToast('Группа закрыта: все участники вышли');return;}
+    var g=s.group;
+    var o=grpOverlay('<div style="font-size:16px;font-weight:800;margin-bottom:8px">Приглашение в группу</div>'
+      +'<div style="font-size:14px;line-height:1.55;margin-bottom:10px">Вас пригласили в «'+grpEsc(g.title||'Группу')+'».</div>'
+      +'<div style="font-size:13px;line-height:1.5;color:var(--txt2);margin-bottom:10px">План: '+grpEsc(grpPlanTitle(g))+'. Участников: '+(g.members_count||0)+'.</div>'
+      +'<div style="font-size:12px;line-height:1.5;color:var(--txt2);margin-bottom:14px">Присоединившись, вы покажете группе свой прогресс: процент дней, серию и дату последнего чтения.</div>'
+      +'<div style="display:flex;gap:8px">'
+      +'<button id="grp-cn" style="flex:1;padding:12px;border:1px solid var(--brd);border-radius:9px;background:none;color:var(--txt2);font-size:13px;cursor:pointer;font-family:inherit">Не сейчас</button>'
+      +'<button id="grp-cy" style="flex:1;padding:12px;border:none;border-radius:9px;background:var(--acc);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Вступить</button></div>');
+    o.card.querySelector('#grp-cn').onclick=function(){o.ov.remove();};
+    o.card.querySelector('#grp-cy').onclick=function(){grpJoin(code,false,o);};
+  }catch(e){showToast('Нет связи — попробуйте ещё раз');}
+}
+function grpShare(){
+  if(!grpState||!grpState.group)return;
+  var g=grpState.group;
+  var url=GRP_INVITE_BASE+g.code;
+  var text='Читаем «'+(g.title||grpPlanTitle(g))+'» вместе — присоединяйся!';
+  try{
+    if(tg&&tg.openTelegramLink){
+      tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text));
+      return;
+    }
+  }catch(e){}
+  try{
+    navigator.clipboard.writeText(text+' '+url).then(function(){showToast('Ссылка скопирована');},function(){showToast(url);});
+  }catch(e){showToast(url);}
+}
+function grpLeaveDlg(){
+  if(!grpState||!grpState.group)return;
+  var g=grpState.group;
+  /* Ключевой сценарий документа: уход простой, обратимый и без потерь —
+     подтверждение одно, текст объясняет, что человек сохраняет. */
+  grpConfirm('Выйти из «'+grpEsc(g.title||'Группы')+'»? Ваш личный прогресс по плану останется: дни, серия и напоминания не пострадают. Из таблицы группы пропадёт только ваша строка. Вернуться можно по той же ссылке.','Выйти','Остаться',async function(){
+    try{
+      var r=await fetchT(BACKEND+'/group/leave',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},_authHeaders()),body:JSON.stringify({user_id:userId,code:g.code,init_data:tgInitData})});
+      var s=await r.json();
+      if(s&&s.ok){haptic('light');showToast(s.archived?'Вы вышли — группа закрыта':'Вы вышли из группы');grpState=null;grpLoad();}
+      else showToast('Не получилось выйти — попробуйте ещё раз');
+    }catch(e){showToast('Нет связи — попробуйте ещё раз');}
+  });
+}
+/* Регистрация плана группы — тем же механизмом, что при обычном выборе
+   плана: начинают работать личные напоминания, план появляется среди
+   «Моих планов», прогресс с первого дня виден в таблице группы. */
+async function grpEnsurePlan(planId){
+  if(!planId)return;
+  if(app.progress[planId])return;
+  var defTime=(app.settings&&app.settings.notifyTime)||'08:00';
+  var ntime=parseLocalTime(defTime);
+  var title=grpPlanTitle({plan_id:planId});
+  app.progress[planId]={startDate:today(),streak:0,maxStreak:0,lastRead:null,daysDone:[],notifyTime:defTime,notifyHourMsk:ntime.hour,notifyMinuteMsk:ntime.minute,notifyTz:DEVICE_TZ,notifyOn:(app.settings?app.settings.notifyOn!==false:true)};
+  saveApp();
+  if(userId){
+    try{await fetch(BACKEND+'/plan/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:userId,plan_id:planId,title:title,notify_hour:ntime.hour,notify_minute:ntime.minute,notify_tz:DEVICE_TZ,notify_on:app.progress[planId].notifyOn,init_data:tgInitData})});}catch(e){}
+  }
+}
+
 /* ── v1.5.0: изоляция жестов плеера от страницы ──
    Любой жест на доке (drag громкости/перемотки, скролл дорожек, кнопки) не
    должен видеть документные обработчики: на части WebView touchend при drag
@@ -3751,6 +4132,10 @@ async function init(){
   }
   else{renderSel();goPage('pg-sel');}
   initCon();
+  /* v1.5.19: диплинк-приглашение t.me/mybible_reading_bot/plan?startapp=join_<КОД>
+     (start_param разобран вверху файла). Показываем диалог вступления поверх
+     любого открывшегося экрана; код обрабатывается один раз за открытие. */
+  if(startParamJoinCode){var _jc=startParamJoinCode;startParamJoinCode=null;grpOpenInvite(_jc);}
   if(!bible){loadBible().catch(function(){});}
 }
 /* Футер: одна разметка, инъекция в конец основных страниц. Не ставим на
