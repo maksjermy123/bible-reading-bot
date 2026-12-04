@@ -3776,6 +3776,9 @@ function grpCreateDlg(){
   o.card.querySelector('#grp-cy').onclick=async function(){
     var btn=this;
     var title=o.card.querySelector('#grp-c-title').value.trim();
+    /* Пустое название — имя по плану (макет 3.2): «Группа: Хронологический…»
+       становится понятным названием в списке участников и в приглашении. */
+    if(!title){var _t0=titles[planId];if(_t0&&_t0.t)title=_t0.t;}
     var planId=sel.value;
     if(!planId){showToast('Сначала выберите план');return;}
     btn.disabled=true;btn.textContent='Создаём…';
