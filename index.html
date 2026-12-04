@@ -711,8 +711,11 @@ var BIBLE_CACHE_VER='v1';
 /* Версия приложения для футера: повышать при значимых изменениях
    (модель чтения, новые экраны). Формат: мажор.минор.патч.
    1.5.19 — «Групповое чтение»: экран группы, диалоги создания/вступления/
-   выхода, диплинк join_<код>, лидерборд из существующих строк plan_progress. */
-var APP_VERSION='1.5.19';
+   выхода, диплинк join_<код>, лидерборд из существующих строк plan_progress.
+   1.5.20 — план группы больше не показывается в общих списках («План»):
+   живёт только внутри «Группового чтения», чтение — кнопкой на экране
+   группы; в настройках напоминаний помечается значком группы. */
+var APP_VERSION='1.5.20';
 /* v1.5.6: IANA-пояс устройства ("Europe/Helsinki" и т.п.). Сохраняем его
    ВМЕСТЕ с локальным временем напоминания: бэкенд сам вычисляет «сколько
    сейчас в этом поясе» (zoneinfo) и учитывает переходы на зимнее/летнее
@@ -995,8 +998,13 @@ function renderSel(){
      создаёт копию (дедуп в startCustom/startChronoPlan + migratePlanSlots). */
   var plEl=document.getElementById('plan-list');
   var html='';
+  /* v1.5.20: тихо догружаем состояние группы, если его ещё нет — от него
+     зависит, прятать ли план группы из списка ниже. Ответ перерисует
+     открытый «План» сам (см. grpLoad). */
+  if(!grpState&&userId&&tgInitData&&!grpLoading)grpLoad();
   /* 1) Каталог (nt_90, bible_365): оффер или живая карточка НА ТОМ ЖЕ МЕСТЕ. */
   html+=PLANS.map(function(p){
+    if(p.id===grpPlanId())return ''; /* v1.5.20: план группы — только внутри группы */
     if(!app.progress[p.id]){
       return '<div class="card" data-id="'+p.id+'" onclick="selPlan(\''+p.id+'\')">'+
         '<div class="card-top"><div class="card-ico">'+p.icon+'</div>'+
@@ -1057,6 +1065,7 @@ function renderSel(){
   Object.keys(app.customPlans||{}).forEach(function(id){known[id]=1;});
   Object.keys(app.progress).forEach(function(id){
     if(known[id])return;
+    if(id===grpPlanId())return; /* v1.5.20: план группы — только внутри группы */
     var plO=getPlan(id);
     html+=_planCardHtml(id,plO,_anyPlanTitle(id),plO?(plO.days||_planDaysCount(plO)):0);
   });
@@ -3198,6 +3207,7 @@ function renderCfg(){
          (на iOS пикер системный и с этим не сталкивался). */
       return '<option value="'+id+'"'+(id===cfgPlanId?' selected':'')
         +' style="background:#fff;color:#12180F">'
+        +(id===grpPlanId()?'👥 ':'')
         +t+(id===app.activePlanId?' (читаю сейчас)':'')+'</option>';
     }).join('');
     /* Подсказка ОС, какой цветовой схемы придерживаться для нативного
@@ -3432,6 +3442,7 @@ async function checkAccountReset(){
     if(localToken && localToken!==serverToken){
       localStorage.removeItem('bapp3');
       app=loadApp();
+      grpState=null; /* v1.5.20: аккаунт сброшен — кэш группы недействителен */
     }
     localStorage.setItem('bres',serverToken);
   }catch(e){}
@@ -3556,6 +3567,13 @@ var grpState=null;   /* последний успешный ответ /group/st
 var grpLoading=false;
 var GRP_INVITE_BASE='https://t.me/mybible_reading_bot/plan?startapp=join_';
 var GRP_LIMIT=100;
+/* v1.5.20: id плана активной группы (или null). По нему общие списки
+   узнают план группы и прячут его: план живёт только внутри «Группового
+   чтения», но регистрация в plan_progress остаётся — отметки дней,
+   напоминания и лидерборд работают как раньше. */
+function grpPlanId(){
+  return (grpState&&grpState.ok&&grpState.group&&grpState.group.plan_id)||null;
+}
 /* Планы, доступные группе: только те, чьё расписание есть на ЛЮБОМ
    устройстве (каталог PLANS + пресеты plans.json). Лидерский кастомный
    план (id «c…») предлагать нельзя: у вступивших нет его расписания —
@@ -3631,6 +3649,12 @@ function grpOpen(){
   goPage('pg-grp');
   grpLoad();
 }
+/* v1.5.20: чтение плана группы из экрана группы — основной вход, поскольку
+   в общем списке «План» этот план больше не показывается. */
+function grpRead(){
+  if(!grpState||!grpState.group)return;
+  continuePlan(grpState.group.plan_id);
+}
 function grpRenderGuest(){
   var el=document.getElementById('grp-body');if(!el)return;
   el.innerHTML='<div class="card" style="cursor:default"><div class="card-desc">Групповое чтение работает внутри Telegram: откройте аппарат через бота, чтобы создать группу или вступить по коду.</div></div>';
@@ -3687,9 +3711,13 @@ function grpRender(){
   for(i=0;i<members.length;i++){if(members[i].user_id===userId){myIdx=i;break;}}
   var h='';
   h+='<div class="card" style="cursor:default"><div class="card-top"><div class="card-ico">👥</div><div class="card-info"><div class="card-title">'+grpEsc(g.title||'Группа')+'</div><div class="card-meta">'+grpEsc(grpPlanTitle(g))+(total?' · '+total+' дней':'')+'</div></div><div class="badge">'+(g.members_count||members.length)+'</div></div></div>';
-  h+='<button class="btn btn-acc" onclick="grpShare()">Поделиться приглашением</button>';
-  h+='<div class="sec">Участники</div>';
+  /* v1.5.20: план группы спрятан из общего списка — его чтение живёт здесь.
+     continuePlan сбрасывает viewDay, как и «Продолжить» на карточке плана:
+     читатель попадает на свой следующий непрочитанный день. */
   var nd=grpNextDay(g.plan_id,total);
+  h+='<button class="btn btn-acc" onclick="grpRead()">'+(nd?('Читать день '+nd):'Открыть план')+'</button>';
+  h+='<button class="btn btn-out" onclick="grpShare()">Поделиться приглашением</button>';
+  h+='<div class="sec">Участники</div>';
   for(i=0;i<members.length;i++){
     h+=grpRowHtml(members[i],i,total,(members[i].user_id===userId),myIdx>0?members[myIdx-1]:null,nd,members.length);
   }
