@@ -720,8 +720,14 @@ var BIBLE_CACHE_VER='v1';
    1.5.22 — экран группы: счётчик «сегодня отметились X из Y», код группы
    на экране с копированием, кнопка «Позвать читать» участнику, который ещё
    не отметил сегодня (POST /group/nudge, лимиты на бэкенде), уведомление
-   создателю о вступившем. */
-var APP_VERSION='1.5.22';
+   создателю о вступившем.
+   1.5.23 — починка «Текст писания недоступен»: на медленной связи 6 МБ
+   bible_synodal.json не успевал за 12 с (одна сетевая попытка без ретраев,
+   кэш в localStorage мог отсутствовать), и экран чтения оставался на
+   «Текст недоступен» НАВСЕГДА — поздняя догрузка не перерисовывала экран.
+   Теперь: 3 сетевые попытки с паузами; пока текст грузится — «Загружаем
+   текст…» вместо тупика; после догрузки экран перерисовывается сам. */
+var APP_VERSION='1.5.23';
 /* v1.5.6: IANA-пояс устройства ("Europe/Helsinki" и т.п.). Сохраняем его
    ВМЕСТЕ с локальным временем напоминания: бэкенд сам вычисляет «сколько
    сейчас в этом поясе» (zoneinfo) и учитывает переходы на зимнее/летнее
@@ -738,9 +744,17 @@ async function loadBible(){
     if(ck===BIBLE_CACHE_VER&&cs){raw=JSON.parse(cs);}
   }catch(e){raw=null;}
   if(!raw){
-    var r=await fetch('bible_synodal.json');
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    raw=await r.json();
+    /* v1.5.23: 3 сетевые попытки с нарастающей паузой — на слабой связи
+       одна попытка часто падала, и текст не появлялся вовсе. Кэш-путь
+       не тронут (валидный кэш по-прежнему исключает сеть). */
+    for(var _bAtt=0;_bAtt<3&&!raw;_bAtt++){
+      if(_bAtt)await new Promise(function(res){setTimeout(res,1500*_bAtt);});
+      try{
+        var r=await fetch('bible_synodal.json');
+        if(r.ok)raw=await r.json();
+      }catch(_bErr){}
+    }
+    if(!raw)throw new Error('bible fetch failed');
     try{
       localStorage.setItem('bible_cache',JSON.stringify(raw));
       localStorage.setItem('bible_cache_ver',BIBLE_CACHE_VER);
@@ -1643,11 +1657,34 @@ function periTitleFor(book,c,v){
   }
   return null;
 }
+/* v1.5.23: поздняя догрузка Библии раньше не перерисовывала экран чтения —
+   человек оставался на «Текст недоступен», пока не уходил с экрана и не
+   возвращался (если догрузка вообще успевала). Теперь дожимаем loadBible()
+   и перерисовываем видимые библейские экраны сами. */
+var _bibleRedrawRunning=false;
+function _bibleLateRedraw(){
+  if(bible||_bibleRedrawRunning)return;
+  _bibleRedrawRunning=true;
+  loadBible().catch(function(){}).then(function(){
+    _bibleRedrawRunning=false;
+    if(!bible)return;
+    try{var _pr=document.getElementById('pg-read');if(_pr&&_pr.style.display!=='none')renderRead();}catch(_e){}
+    try{var _ps=document.getElementById('pg-seq');if(_ps&&_ps.style.display!=='none')seqRender();}catch(_e){}
+  });
+}
 function renderSc(tab){
   var el=document.getElementById('r-sc');if(!el||!tab)return;
   var verses=getVRange(tab.book,tab.c1,tab.v1,tab.c2,tab.v2);
   var fs=FS[fontIdx];
   if(!verses||!verses.length){
+    if(!bible){
+      /* v1.5.23: Библия ещё не загрузилась (медленная сеть/холодный кэш) —
+         это НЕ «текст недоступен», а «ещё грузимся»: показываем честный
+         статус и перерисовываем экран, когда текст догрузится. */
+      el.innerHTML='<div class="no-text">'+tab.label+'<br><br>📖 Загружаем текст…</div>';
+      _bibleLateRedraw();
+      return;
+    }
     el.innerHTML='<div class="no-text">'+tab.label+'<br><br>Текст недоступен<br><a href="'+bbLink(tab.book,tab.c1)+'" target="_blank" style="color:var(--acc)">Читать на bible.by</a></div>';
     return;
   }
