@@ -715,7 +715,7 @@ var BIBLE_CACHE_VER='v1';
    1.5.20 — план группы больше не показывается в общих списках («План»):
    живёт только внутри «Группового чтения», чтение — кнопкой на экране
    группы; в настройках напоминаний помечается значком группы. */
-var APP_VERSION='1.5.20';
+var APP_VERSION='1.5.21';
 /* v1.5.6: IANA-пояс устройства ("Europe/Helsinki" и т.п.). Сохраняем его
    ВМЕСТЕ с локальным временем напоминания: бэкенд сам вычисляет «сколько
    сейчас в этом поясе» (zoneinfo) и учитывает переходы на зимнее/летнее
@@ -997,33 +997,43 @@ function renderSel(){
      Повторный тап по занятому слоту открывает существующий план, а не
      создаёт копию (дедуп в startCustom/startChronoPlan + migratePlanSlots). */
   var plEl=document.getElementById('plan-list');
-  var html='';
+  /* v1.5.21: вкладка «Планы» стала динамической. Список по-прежнему единый
+     и без дублей (правило слота прежнее), но порядок другой: сверху —
+     ВЫБРАННЫЕ планы (живые карточки: каталог, хроно, свои, аудио, наследники
+     и вход в активную группу), ниже — предложения, которые ещё не выбраны.
+     Среди выбранных выше та карточка, которую читали позже (lastRead по
+     убыванию; ни разу не читанные — после читанных, в прежнем порядке
+     блоков). Тап по офферу по-прежнему создаёт план НА МЕСТЕ оффера —
+     карточка просто переезжает вверх при следующем рендере. */
+  var act=[], off=[];
+  var _actPush=function(lr,html){act.push({lr:lr||'',html:html});};
   /* v1.5.20: тихо догружаем состояние группы, если его ещё нет — от него
      зависит, прятать ли план группы из списка ниже. Ответ перерисует
      открытый «План» сам (см. grpLoad). */
   if(!grpState&&userId&&tgInitData&&!grpLoading)grpLoad();
-  /* 1) Каталог (nt_90, bible_365): оффер или живая карточка НА ТОМ ЖЕ МЕСТЕ. */
-  html+=PLANS.map(function(p){
-    if(p.id===grpPlanId())return ''; /* v1.5.20: план группы — только внутри группы */
+  /* 1) Каталог (nt_90, bible_365): живая карточка — в актуальные, оффер — вниз. */
+  PLANS.forEach(function(p){
+    if(p.id===grpPlanId())return; /* v1.5.20: план группы — только внутри группы */
     if(!app.progress[p.id]){
-      return '<div class="card" data-id="'+p.id+'" onclick="selPlan(\''+p.id+'\')">'+
+      off.push('<div class="card" data-id="'+p.id+'" onclick="selPlan(\''+p.id+'\')">'+
         '<div class="card-top"><div class="card-ico">'+p.icon+'</div>'+
         '<div class="card-info"><div class="card-title">'+p.title+'</div>'+
         '<div class="card-meta">'+p.days+' дней</div></div>'+
         '<div class="badge">'+(DIFF[p.diff]||'')+'</div></div>'+
-        '<div class="card-desc">'+p.desc+'</div></div>';
+        '<div class="card-desc">'+p.desc+'</div></div>');
+      return;
     }
-    return _planCardHtml(p.id,getPlan(p.id),p.title,p.days);
-  }).join('');
+    _actPush(app.progress[p.id].lastRead,_planCardHtml(p.id,getPlan(p.id),p.title,p.days));
+  });
   /* 2) Слот «Хронологический Новый Завет»: живая карточка (всегда ровно
      одна — дубли скрывает _pickKeeper и подчищает migratePlanSlots)
      либо оффер конструктора. */
   var chronoId=_findChronoCustomId();
   if(chronoId){
     var plC=app.customPlans[chronoId];
-    html+=_planCardHtml(chronoId,plC,plC.title||'Хронологический Новый Завет',_planDaysCount(plC));
+    _actPush((app.progress[chronoId]||{}).lastRead,_planCardHtml(chronoId,plC,plC.title||'Хронологический Новый Завет',_planDaysCount(plC)));
   }else{
-    html+='<div class="card" style="cursor:pointer" onclick="startChronoPlan()"><div class="card-top"><div class="card-ico">🕰️</div><div class="card-info"><div class="card-title">Хронологический Новый Завет</div><div class="card-meta">Выбери длительность сам</div></div><div class="badge">Гармония</div></div><div class="card-desc">Гармония четырёх Евангелий, Деяния, Послания и Откровение — в порядке реальных событий, а не порядке книг в каноне.</div></div>';
+    off.push('<div class="card" style="cursor:pointer" onclick="startChronoPlan()"><div class="card-top"><div class="card-ico">🕰️</div><div class="card-info"><div class="card-title">Хронологический Новый Завет</div><div class="card-meta">Выбери длительность сам</div></div><div class="badge">Гармония</div></div><div class="card-desc">Гармония четырёх Евангелий, Деяния, Послания и Откровение — в порядке реальных событий, а не порядке книг в каноне.</div></div>');
   }
   /* 3) Слот «Составить свой план»: живые карточки своих планов + мелкая
      ссылка «+ ещё свой план» (второй и дальнейшие — только через неё,
@@ -1035,13 +1045,17 @@ function renderSel(){
   customIds.forEach(function(id){var k=_booksKeyOf(app.customPlans[id]);(_slotGroups[k]=_slotGroups[k]||[]).push(id);});
   var keeperIds=Object.keys(_slotGroups).map(function(k){return _pickKeeper(_slotGroups[k]);});
   if(keeperIds.length){
+    var _lastCustomLr='';
     keeperIds.forEach(function(id){
       var plK=app.customPlans[id];
-      html+=_planCardHtml(id,plK,plK.title||'Свой план',_planDaysCount(plK));
+      _lastCustomLr=(app.progress[id]||{}).lastRead||'';
+      _actPush(_lastCustomLr,_planCardHtml(id,plK,plK.title||'Свой план',_planDaysCount(plK)));
     });
-    html+='<div style="text-align:center;margin:12px 0 2px"><span onclick="startNewCustomPlan()" style="color:var(--txt2);font-size:12px;cursor:pointer;text-decoration:underline">+ ещё свой план</span></div>';
+    /* ссылка прилипает к своим карточкам: тот же lastRead → при сортировке
+       она остаётся сразу после них, куда бы ни поднялся слот своих планов. */
+    _actPush(_lastCustomLr,'<div style="text-align:center;margin:12px 0 2px"><span onclick="startNewCustomPlan()" style="color:var(--txt2);font-size:12px;cursor:pointer;text-decoration:underline">+ ещё свой план</span></div>');
   }else{
-    html+='<div class="card card-custom" style="cursor:pointer" onclick="startNewCustomPlan()"><div class="card-top"><div class="card-ico">✏️</div><div class="card-info"><div class="card-title">Составить свой план</div><div class="card-meta">Выбери книги и срок сам</div></div><div class="badge">Свой</div></div></div>';
+    off.push('<div class="card card-custom" style="cursor:pointer" onclick="startNewCustomPlan()"><div class="card-top"><div class="card-ico">✏️</div><div class="card-info"><div class="card-title">Составить свой план</div><div class="card-meta">Выбери книги и срок сам</div></div><div class="badge">Свой</div></div></div>');
   }
   /* 3b) Слот «Аудио-план»: ровно ОДИН (решение владельца — «не нужно много
      плодить аудиопланов»). Пока плана нет — оффер-карточка с конструктором;
@@ -1050,9 +1064,9 @@ function renderSel(){
   var audId=findAudioPlanId();
   if(audId){
     var plA=app.customPlans[audId];
-    html+=_planCardHtml(audId,plA,plA.title||'🎧 Аудио-план',_planDaysCount(plA));
+    _actPush((app.progress[audId]||{}).lastRead,_planCardHtml(audId,plA,plA.title||'🎧 Аудио-план',_planDaysCount(plA)));
   }else{
-    html+='<div class="card card-custom" style="cursor:pointer" onclick="startNewAudioPlan()"><div class="card-top"><div class="card-ico">🎧</div><div class="card-info"><div class="card-title">Аудио-план</div><div class="card-meta">Слушай Библию по главам</div></div><div class="badge">Свой</div></div><div class="card-desc">Выбери книги и срок — в день предлагается набор дорожек для слушания. Чтец и скорость меняются прямо в плеере.</div></div>';
+    off.push('<div class="card card-custom" style="cursor:pointer" onclick="startNewAudioPlan()"><div class="card-top"><div class="card-ico">🎧</div><div class="card-info"><div class="card-title">Аудио-план</div><div class="card-meta">Слушай Библию по главам</div></div><div class="badge">Свой</div></div><div class="card-desc">Выбери книги и срок — в день предлагается набор дорожек для слушания. Чтец и скорость меняются прямо в плеере.</div></div>');
   }
   /* 4) Начатые планы без определения в приложении (bible_180, nt_30
      и другие наследники старых версий; chrono_365 снова в PLANS —
@@ -1067,15 +1081,31 @@ function renderSel(){
     if(known[id])return;
     if(id===grpPlanId())return; /* v1.5.20: план группы — только внутри группы */
     var plO=getPlan(id);
-    html+=_planCardHtml(id,plO,_anyPlanTitle(id),plO?(plO.days||_planDaysCount(plO)):0);
+    _actPush((app.progress[id]||{}).lastRead,_planCardHtml(id,plO,_anyPlanTitle(id),plO?(plO.days||_planDaysCount(plO)):0));
   });
   /* 5) Слот «Групповое чтение» (v1.5.19): ровно одна карточка-вход на экран
      группы, независимо от числа планов. Подпись меняется, когда группа есть. */
   var _grpMeta='Читайте один план вместе';
+  var _grpHtml='<div class="card" style="cursor:pointer" onclick="grpOpen()"><div class="card-top"><div class="card-ico">👥</div><div class="card-info"><div class="card-title">Групповое чтение</div><div class="card-meta">'+_grpMeta+'</div></div><div class="badge">Вместе</div></div></div>';
   if(grpState&&grpState.ok&&grpState.group){
     _grpMeta='Ваша группа: '+grpEsc(grpState.group.title||'без названия')+' · '+(grpState.group.members_count||0)+' чел.';
+    _grpHtml='<div class="card" style="cursor:pointer" onclick="grpOpen()"><div class="card-top"><div class="card-ico">👥</div><div class="card-info"><div class="card-title">Групповое чтение</div><div class="card-meta">'+_grpMeta+'</div></div><div class="badge">Вместе</div></div></div>';
+    /* активная группа — тоже «выбранное»: поднимаем её вход вместе с планами;
+       ранжируем по свежести отметки плана группы, как у обычных карточек. */
+    var _grpPid=grpPlanId();
+    _actPush((_grpPid&&app.progress[_grpPid]||{}).lastRead,_grpHtml);
+  }else{
+    off.push(_grpHtml);
   }
-  html+='<div class="card" style="cursor:pointer" onclick="grpOpen()"><div class="card-top"><div class="card-ico">👥</div><div class="card-info"><div class="card-title">Групповое чтение</div><div class="card-meta">'+_grpMeta+'</div></div><div class="badge">Вместе</div></div></div>';
+  /* сортировка актуальных: позже читанное — выше; ни разу не читанное —
+     после читанных; внутри равных — прежний порядок блоков (стабильная
+     сортировка). ISO-даты сравниваются как строки корректно. */
+  act.forEach(function(o,i){o.i=i;});
+  act.sort(function(a,b){
+    if(a.lr!==b.lr)return (a.lr<b.lr)?1:-1;
+    return a.i-b.i;
+  });
+  var html=act.map(function(o){return o.html;}).join('')+off.join('');
   if(plEl)plEl.innerHTML=html;
 }
 
