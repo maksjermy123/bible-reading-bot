@@ -714,8 +714,14 @@ var BIBLE_CACHE_VER='v1';
    выхода, диплинк join_<код>, лидерборд из существующих строк plan_progress.
    1.5.20 — план группы больше не показывается в общих списках («План»):
    живёт только внутри «Группового чтения», чтение — кнопкой на экране
-   группы; в настройках напоминаний помечается значком группы. */
-var APP_VERSION='1.5.21';
+   группы; в настройках напоминаний помечается значком группы.
+   1.5.21 — вкладка «Планы» динамическая (выбранные сверху), план группы
+   помечен «👥» в списке и в напоминаниях (is_group от /plan/status).
+   1.5.22 — экран группы: счётчик «сегодня отметились X из Y», код группы
+   на экране с копированием, кнопка «Позвать читать» участнику, который ещё
+   не отметил сегодня (POST /group/nudge, лимиты на бэкенде), уведомление
+   создателю о вступившем. */
+var APP_VERSION='1.5.22';
 /* v1.5.6: IANA-пояс устройства ("Europe/Helsinki" и т.п.). Сохраняем его
    ВМЕСТЕ с локальным временем напоминания: бэкенд сам вычисляет «сколько
    сейчас в этом поясе» (zoneinfo) и учитывает переходы на зимнее/летнее
@@ -3740,7 +3746,15 @@ function grpRender(){
   var myIdx=-1,i;
   for(i=0;i<members.length;i++){if(members[i].user_id===userId){myIdx=i;break;}}
   var h='';
-  h+='<div class="card" style="cursor:default"><div class="card-top"><div class="card-ico">👥</div><div class="card-info"><div class="card-title">'+grpEsc(g.title||'Группа')+'</div><div class="card-meta">'+grpEsc(grpPlanTitle(g))+(total?' · '+total+' дней':'')+'</div></div><div class="badge">'+(g.members_count||members.length)+'</div></div></div>';
+  /* v1.5.22: код группы всегда под рукой (не только внутри ссылки-приглашения)
+     и мгновенный снимок «кто уже сегодня»: дата последнего чтения участника
+     сравнивается с сегодняшней датой СМОТРЯЩЕГО — то же правило, по которому
+     в строках написано «читал сегодня» (у каждого — своя локальная дата). */
+  var todayDone=0;
+  for(i=0;i<members.length;i++){if(grpDaysAgo(members[i].last_read_date)===0)todayDone++;}
+  h+='<div class="card" style="cursor:default"><div class="card-top"><div class="card-ico">👥</div><div class="card-info"><div class="card-title">'+grpEsc(g.title||'Группа')+'</div><div class="card-meta">'+grpEsc(grpPlanTitle(g))+(total?' · '+total+' дней':'')+'</div></div><div class="badge">'+(g.members_count||members.length)+'</div></div>'
+    +'<div class="card-desc" style="cursor:pointer" onclick="grpCopyCode()">Код: <b>'+grpEsc(g.code||'')+'</b> — нажмите, чтобы скопировать</div>'
+    +'<div class="card-desc">✅ Сегодня отметились: '+todayDone+' из '+members.length+'</div></div>';
   /* v1.5.20: план группы спрятан из общего списка — его чтение живёт здесь.
      continuePlan сбрасывает viewDay, как и «Продолжить» на карточке плана:
      читатель попадает на свой следующий непрочитанный день. */
@@ -3749,13 +3763,14 @@ function grpRender(){
   h+='<button class="btn btn-out" onclick="grpShare()">Поделиться приглашением</button>';
   h+='<div class="sec">Участники</div>';
   for(i=0;i<members.length;i++){
-    h+=grpRowHtml(members[i],i,total,(members[i].user_id===userId),myIdx>0?members[myIdx-1]:null,nd,members.length);
+    var _dAgo=grpDaysAgo(members[i].last_read_date);
+    h+=grpRowHtml(members[i],i,total,(members[i].user_id===userId),myIdx>0?members[myIdx-1]:null,nd,members.length,(_dAgo===null||_dAgo>0));
   }
   if(members.length===1)h+='<div style="font-size:11px;color:var(--txt2);text-align:center;margin:4px 0 2px">Пока вы одни — пригласите друзей кнопкой «Поделиться».</div>';
   h+='<button class="btn btn-out" style="margin-top:14px" onclick="grpLeaveDlg()">Выйти из группы</button>';
   el.innerHTML=h;
 }
-function grpRowHtml(m,idx,total,isMe,ahead,nd,membersCount){
+function grpRowHtml(m,idx,total,isMe,ahead,nd,membersCount,missedToday){
   var days=m.days||0;
   var pct=total?Math.min(100,Math.round(days/total*100)):null;
   var meta=(pct!==null?days+'/'+total+' дней ('+pct+'%)':'дней: '+days)+' · '+grpFreshText(m.last_read_date);
@@ -3767,11 +3782,18 @@ function grpRowHtml(m,idx,total,isMe,ahead,nd,membersCount){
     else if(idx>0&&ahead&&days<(ahead.days||0))hint='Прочитай день '+nd+' — и обгонишь '+grpEsc(ahead.name||'соседа')+'.';
     else if(idx>0)hint='Прочитай день '+nd+' — и удержишь позицию.';
   }
+  /* v1.5.22: позыв читать — только тому, кто СЕГОДНЯ ещё не отмечался
+     (проверку повторяет бэкенд: лимиты и «уже прочитал» он решит сам). */
+  var nbtn='';
+  if(!isMe&&missedToday){
+    nbtn='<button class="btn btn-out" style="margin-top:10px;width:100%;padding:9px;font-size:12px" onclick="grpNudge('+m.user_id+',this)">👋 Позвать читать</button>';
+  }
   return '<div class="card" style="cursor:default;margin-bottom:6px'+(isMe?';border-color:var(--acc)':'')+'">'
     +'<div class="card-top">'+num
     +'<div class="card-info"><div class="card-title">'+grpEsc(m.name||'Участник')+(isMe?' — вы':'')+'</div>'
     +'<div class="card-meta">'+meta+'</div></div></div>'
     +(hint?'<div class="card-desc">'+hint+'</div>':'')
+    +nbtn
     +'</div>';
 }
 /* Диалоги — те же динамические оверлеи, что appConfirm, но со своими
@@ -3935,6 +3957,41 @@ function grpShare(){
   try{
     navigator.clipboard.writeText(text+' '+url).then(function(){showToast('Ссылка скопирована');},function(){showToast(url);});
   }catch(e){showToast(url);}
+}
+/* v1.5.22: код группы прямо на экране — по нему можно вступить вручную
+   («Вступить по коду»), например когда ссылку открывать неудобно. */
+function grpCopyCode(){
+  if(!grpState||!grpState.group)return;
+  var txt='Код группы: '+grpState.group.code;
+  try{
+    navigator.clipboard.writeText(txt).then(
+      function(){showToast('Код '+grpState.group.code+' скопирован');},
+      function(){showToast(txt);});
+  }catch(e){showToast(txt);}
+}
+/* v1.5.22: позыв читать — POST /group/nudge. Бэкенд сам проверит, что
+   получатель сегодня не отмечался (по его поясу) и не даст спамить:
+   ≤10 позывов в сутки у зовущего, ≤3 у получателя; недоставленное
+   («человек не открывал бота») лимит не съедает. Кнопка гаснет до
+   перерисовки экрана, при ошибке — оживает с объяснением. */
+function grpNudge(tid,btn){
+  if(!grpState||!grpState.group)return;
+  if(!userId||!tgInitData){showToast('Позвать читать — только внутри Telegram');return;}
+  btn.disabled=true;btn.textContent='Зовём…';
+  fetchT(BACKEND+'/group/nudge',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},_authHeaders()),body:JSON.stringify({user_id:userId,code:grpState.group.code,target_user_id:tid,init_data:tgInitData})})
+    .then(function(r){return r.json();})
+    .then(function(s){
+      if(s&&s.ok){haptic('light');btn.textContent='✓ Позвали';showToast('Позвали читать — сообщение отправлено');return;}
+      btn.disabled=false;btn.textContent='👋 Позвать читать';
+      var e=s&&s.error;
+      if(e==='already_today')showToast('Сегодняшний день уже отмечен');
+      else if(e==='no_chat')showToast('Не доставлено: человек ещё не открывал этого бота');
+      else if(e==='recv_cap')showToast('Этому участнику сегодня уже звали — лимит на день');
+      else if(e==='send_cap')showToast('Ваш лимит позывов на сегодня исчерпан');
+      else if(e==='feature_not_enabled')showToast('Групповое чтение ещё включается');
+      else showToast('Не получилось — попробуйте позже');
+    })
+    .catch(function(){btn.disabled=false;btn.textContent='👋 Позвать читать';showToast('Нет связи — попробуйте ещё раз');});
 }
 function grpLeaveDlg(){
   if(!grpState||!grpState.group)return;
