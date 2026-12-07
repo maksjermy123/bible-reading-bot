@@ -726,8 +726,12 @@ var BIBLE_CACHE_VER='v1';
    кэш в localStorage мог отсутствовать), и экран чтения оставался на
    «Текст недоступен» НАВСЕГДА — поздняя догрузка не перерисовывала экран.
    Теперь: 3 сетевые попытки с паузами; пока текст грузится — «Загружаем
-   текст…» вместо тупика; после догрузки экран перерисовывается сам. */
-var APP_VERSION='1.5.23';
+   текст…» вместо тупика; после догрузки экран перерисовывается сам.
+   1.5.24 — «Пульс группы»: бейдж «🔥 Серия без пропусков: N» — сколько
+   дней ПОДРЯД все участники отметили свой день (считается бэкендом,
+   честно от дня самого позднего вступившего; пока SQL владельца не
+   выполнен — бейдж просто не рисуется). */
+var APP_VERSION='1.5.24';
 /* v1.5.6: IANA-пояс устройства ("Europe/Helsinki" и т.п.). Сохраняем его
    ВМЕСТЕ с локальным временем напоминания: бэкенд сам вычисляет «сколько
    сейчас в этом поясе» (zoneinfo) и учитывает переходы на зимнее/летнее
@@ -3791,7 +3795,12 @@ function grpRender(){
   for(i=0;i<members.length;i++){if(grpDaysAgo(members[i].last_read_date)===0)todayDone++;}
   h+='<div class="card" style="cursor:default"><div class="card-top"><div class="card-ico">👥</div><div class="card-info"><div class="card-title">'+grpEsc(g.title||'Группа')+'</div><div class="card-meta">'+grpEsc(grpPlanTitle(g))+(total?' · '+total+' дней':'')+'</div></div><div class="badge">'+(g.members_count||members.length)+'</div></div>'
     +'<div class="card-desc" style="cursor:pointer" onclick="grpCopyCode()">Код: <b>'+grpEsc(g.code||'')+'</b> — нажмите, чтобы скопировать</div>'
-    +'<div class="card-desc">✅ Сегодня отметились: '+todayDone+' из '+members.length+'</div></div>';
+    +'<div class="card-desc">✅ Сегодня отметились: '+todayDone+' из '+members.length+'</div>'
+    /* v1.5.24 «Пульс группы»: серия идеальных дней от бэкенда (/group/state
+       → perfect_streak). Число ≥ 1 рисуем бейджем; 0 или null (таблица
+       отметок ещё не создана) — строки нет, остальное не меняется. */
+    +(grpState.perfect_streak>0?'<div class="card-desc">🔥 Серия без пропусков: '+grpState.perfect_streak+'</div>':'')
+    +'</div>';
   /* v1.5.20: план группы спрятан из общего списка — его чтение живёт здесь.
      continuePlan сбрасывает viewDay, как и «Продолжить» на карточке плана:
      читатель попадает на свой следующий непрочитанный день. */
