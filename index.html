@@ -730,8 +730,16 @@ var BIBLE_CACHE_VER='v1';
    1.5.24 — «Пульс группы»: бейдж «🔥 Серия без пропусков: N» — сколько
    дней ПОДРЯД все участники отметили свой день (считается бэкендом,
    честно от дня самого позднего вступившего; пока SQL владельца не
-   выполнен — бейдж просто не рисуется). */
-var APP_VERSION='1.5.24';
+   выполнен — бейдж просто не рисуется).
+   1.5.25 — выход из группы уносит план группы. Раньше план группы жил
+   в plan_progress и после выхода всплывал в «Моих планах» как обычный
+   план: скрытие работало только пока ты в группе. Теперь при выходе (и
+   при подтверждённой смене группы) план, пришедший из группы, убирается
+   тем же путём, что «Удалить» на карточке: локальная запись, серверная
+   строка, напоминания. План, который был у человека и до группы, не
+   трогается (маркер fromGrp у записи; для старых записей — фолбэк по
+   личному каталогу). */
+var APP_VERSION='1.5.25';
 /* v1.5.6: IANA-пояс устройства ("Europe/Helsinki" и т.п.). Сохраняем его
    ВМЕСТЕ с локальным временем напоминания: бэкенд сам вычисляет «сколько
    сейчас в этом поясе» (zoneinfo) и учитывает переходы на зимнее/летнее
@@ -3913,7 +3921,7 @@ function grpCreateDlg(){
       var s=await r.json();
       if(s&&s.ok){
         o.ov.remove();haptic('success');
-        await grpEnsurePlan(planId);
+        await grpEnsurePlan(planId,s.group&&s.group.code);
         grpState=null;grpOpen();renderSel();
         showToast('Группа создана — пригласите друзей!');
         return;
@@ -3950,7 +3958,12 @@ async function grpJoin(code,force,dlg){
     if(s&&s.ok){
       if(dlg)dlg.ov.remove();
       haptic('success');
-      await grpEnsurePlan(s.group&&s.group.plan_id);
+      /* v1.5.25: подтверждённая смена группы — это и выход из прежней
+         (бэкенд пометил left_at при force=true). План прежней группы
+         убираем тем же правилом, что при обычном выходе: grpState ещё
+         смотрит на прежнюю группу, grpOpen перезагрузит состояние. */
+      if(force&&grpState&&grpState.ok&&grpState.group)await grpDetachPlan(grpState.group);
+      await grpEnsurePlan(s.group&&s.group.plan_id,s.group&&s.group.code);
       grpState=null;grpOpen();renderSel();
       showToast(s.already?'Вы уже в этой группе':'Вы в группе!');
       return;
@@ -4039,30 +4052,74 @@ function grpNudge(tid,btn){
     })
     .catch(function(){btn.disabled=false;btn.textContent='👋 Позвать читать';showToast('Нет связи — попробуйте ещё раз');});
 }
+/* v1.5.25: решение владельца — выход из группы это отказ и от плана,
+   который группа предложила: план уходит из «Моих планов» вместе со своим
+   прогрессом, напоминания по нему замолкают. Как отличить план группы от
+   личного: grpEnsurePlan при СОЗДАНИИ записи ставит маркер fromGrp=код
+   группы. Записи старых версий маркера не имеют — для них план считается
+   «групповым», только если его нет в личном каталоге (nt_30, bible_180,
+   bible_90 лично не предлагаются — такие записи мог создать только
+   групповой поток). Каталогные планы (nt_90, bible_365, chrono_365) без
+   маркера не трогаем: они могли быть личными и до группы — риск потерять
+   чужой личный прогресс выше пользы. */
+function grpPlanFromGroup(pid,code){
+  var pr=pid&&app.progress[pid];
+  if(!pr)return false;
+  if(pr.fromGrp)return pr.fromGrp===code;
+  if(app.customPlans&&app.customPlans[pid])return false;
+  return !PLANS.some(function(p){return p.id===pid;});
+}
+/* Убрать план группы (если он пришёл из группы) тем же путём, что
+   «Удалить» на карточке плана (delPlan): локальная запись, activePlanId,
+   серверная строка plan_progress и app_state — напоминания по плану
+   замолкают, чистка доезжает и на другие устройства. Сбой сети — тост
+   и повтор; сам выход из группы не зависит от успеха этой чистки.
+   Возвращает true, если план реально убран. */
+async function grpDetachPlan(g){
+  if(!g||!g.plan_id)return false;
+  var pid=g.plan_id;
+  if(!grpPlanFromGroup(pid,g.code))return false;
+  delete app.progress[pid];
+  if(app.activePlanId===pid)app.activePlanId=null;
+  saveApp();
+  var ok=userId?await unregisterOnServer(pid):true;
+  if(!ok)ok=await unregisterOnServer(pid);
+  if(!ok)showToast('План группы не удалось убрать на сервере — удалите его на карточке плана');
+  return true;
+}
 function grpLeaveDlg(){
   if(!grpState||!grpState.group)return;
   var g=grpState.group;
-  /* Ключевой сценарий документа: уход простой, обратимый и без потерь —
-     подтверждение одно, текст объясняет, что человек сохраняет. */
-  grpConfirm('Выйти из «'+grpEsc(g.title||'Группы')+'»? Ваш личный прогресс по плану останется: дни, серия и напоминания не пострадают. Из таблицы группы пропадёт только ваша строка. Вернуться можно по той же ссылке.','Выйти','Остаться',async function(){
+  /* Текст подтверждения честен в обе стороны: называет то, что уйдёт
+     (план группы и его прогресс), и исключение (свой план до группы). */
+  grpConfirm('Выйти из «'+grpEsc(g.title||'Группы')+'»? План группы уйдёт из ваших планов вместе с прогрессом по нему, напоминания по нему отключатся; план, который у вас был и до группы, останется. Из таблицы группы пропадёт только ваша строка. Вернуться можно по той же ссылке.','Выйти','Остаться',async function(){
     try{
       var r=await fetchT(BACKEND+'/group/leave',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},_authHeaders()),body:JSON.stringify({user_id:userId,code:g.code,init_data:tgInitData})});
       var s=await r.json();
-      if(s&&s.ok){haptic('light');showToast(s.archived?'Вы вышли — группа закрыта':'Вы вышли из группы');grpState=null;grpLoad();}
+      if(s&&s.ok){
+        haptic('light');
+        grpState=null;
+        var _det=await grpDetachPlan(g);
+        showToast(s.archived?'Вы вышли — группа закрыта':(_det?'Вы вышли — план группы убран':'Вы вышли из группы'));
+        grpLoad();
+      }
       else showToast('Не получилось выйти — попробуйте ещё раз');
     }catch(e){showToast('Нет связи — попробуйте ещё раз');}
   });
 }
 /* Регистрация плана группы — тем же механизмом, что при обычном выборе
    плана: начинают работать личные напоминания, план появляется среди
-   «Моих планов», прогресс с первого дня виден в таблице группы. */
-async function grpEnsurePlan(planId){
+   «Моих планов», прогресс с первого дня виден в таблице группы.
+   grpCode — код группы, из которой пришёл план: маркер fromGrp в записи
+   (см. grpPlanFromGroup). Если запись уже существовала — план был у
+   человека и до группы, она не трогается и маркера не получает. */
+async function grpEnsurePlan(planId,grpCode){
   if(!planId)return;
   if(app.progress[planId])return;
   var defTime=(app.settings&&app.settings.notifyTime)||'08:00';
   var ntime=parseLocalTime(defTime);
   var title=grpPlanTitle({plan_id:planId});
-  app.progress[planId]={startDate:today(),streak:0,maxStreak:0,lastRead:null,daysDone:[],notifyTime:defTime,notifyHourMsk:ntime.hour,notifyMinuteMsk:ntime.minute,notifyTz:DEVICE_TZ,notifyOn:(app.settings?app.settings.notifyOn!==false:true)};
+  app.progress[planId]={startDate:today(),streak:0,maxStreak:0,lastRead:null,daysDone:[],notifyTime:defTime,notifyHourMsk:ntime.hour,notifyMinuteMsk:ntime.minute,notifyTz:DEVICE_TZ,notifyOn:(app.settings?app.settings.notifyOn!==false:true),fromGrp:grpCode||null};
   saveApp();
   if(userId){
     try{await fetch(BACKEND+'/plan/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:userId,plan_id:planId,title:title,notify_hour:ntime.hour,notify_minute:ntime.minute,notify_tz:DEVICE_TZ,notify_on:app.progress[planId].notifyOn,init_data:tgInitData})});}catch(e){}
